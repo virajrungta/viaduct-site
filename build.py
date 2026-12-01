@@ -99,12 +99,12 @@ def topbar(root, active):
 <a class="brand" href="%(root)sindex.html" aria-label="Viaduct, home"><img src="%(root)slogo.svg" alt="" width="24" height="24"><b>Viaduct</b></a>
 <nav class="links" aria-label="Main">%(nav)s</nav>
 <div class="nav-end">
-<a class="btn sm ghost arr" href="%(repo)s">GitHub</a>
-<a class="btn sm arr" href="%(root)sindex.html#install">Install</a>
+<a class="btn sm ghost arr gh" href="%(repo)s">%(gh)sGitHub</a>
+<a class="btn sm arr" href="%(root)sindex.html#install"><span class="claude-chip">%(claude)s</span>Install</a>
 <details class="menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav class="menu-panel" aria-label="Menu">%(nav)s<a href="%(root)sindex.html#install">Install</a><a href="%(repo)s">GitHub</a></nav></details>
 </div>
 </div></header>
-""" % {"root": root, "nav": nav, "repo": REPO, "ver": html.escape(ver), "what": html.escape(what.rstrip("."))}
+""" % {"root": root, "nav": nav, "repo": REPO, "ver": html.escape(ver), "what": html.escape(what.rstrip(".")), "gh": icon("github"), "claude": icon("claude")}
 
 
 def footer(root):
@@ -190,7 +190,7 @@ def build_index():
             + topbar("", "") + src + footer("") + SCRIPT)
     for k, v in numbers().items():
         page = page.replace(k, v)
-    page = (page.replace("{{claude}}", icon("claude")).replace("{{github}}", icon("github"))
+    page = (page.replace("{{apple}}", icon("apple")).replace("{{windows}}", icon("windows")).replace("{{claude}}", icon("claude")).replace("{{github}}", icon("github"))
             .replace("{{kicad}}", icon("kicad")).replace("{{releases}}", releases(4))
             .replace("{{star}}", STAR).replace("{{repo}}", REPO).replace("{{version}}", VERSION))
     open(os.path.join(OUT, "index.html"), "w").write(page)

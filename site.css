@@ -432,3 +432,19 @@ a.gh-box-sub:hover{color:var(--brand)}
 .btn.claude .icon{width:18px;height:18px;color:#fff}
 .usage-cta .btn.ghost svg{color:#E3A008}
 .usage-cta .gh-count{background:var(--blue-soft,#eef0fe);color:var(--navy,#0a2540);margin-left:4px}
+
+/* Brand colours: logo row and buttons */
+.logos span{opacity:1}
+.logos .lg-claude .icon{color:#D97757}
+.logos .lg-kicad .icon{color:#314CB0;width:30px;height:30px}
+.logos .lg-apple .icon{color:#000}
+.logos .lg-windows .icon{color:#0078D4;width:19px;height:19px}
+.logos .lg-jlc{color:#1F6FE0}
+.logos .lg-pcbway{color:#1B9E4B}
+.logos .lg-osh{color:#6A3FA8}
+.btn.gh .icon{width:17px;height:17px;color:#181717;fill:currentColor}
+.claude-chip{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#fff;margin:-2px 2px -2px -6px}
+.btn.sm .claude-chip{width:19px;height:19px;border-radius:5px;margin-left:-4px}
+.claude-chip .icon{width:15px;height:15px;color:#D97757;fill:currentColor}
+.btn.sm .claude-chip .icon{width:13px;height:13px}
+.menu-panel .claude-chip{display:none}
