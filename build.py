@@ -19,7 +19,7 @@ import markdown
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "public")          # the deployed site (see deploy.sh)
-ASSETS = ["site.css", "logo.svg", "favicon.svg", "apple-touch-icon.png", "img", "video"]
+ASSETS = ["site.css", "logo.svg", "favicon.svg", "apple-touch-icon.png", "img", "video", "js"]
 PLUGIN = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "pcb-plugin"))
 if os.path.isdir(os.path.join(PLUGIN, "plugin", ".claude-plugin")):   # V2.12+: the plugin lives in plugin/
     PLUGIN = os.path.join(PLUGIN, "plugin")
@@ -42,11 +42,17 @@ def icon(name, cls="icon"):
 
 
 CSS_V = __import__("hashlib").sha1(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site.css"), "rb").read()).hexdigest()[:8]
+SCENES = {"day": "transit_01_train_day", "sunset": "station_dusk", "night": "bg_night_01"}
 
 
-def head(title, desc, root):
+def head(title, desc, root, body_class="solid"):
+    # Day, sunset or night (as on QuantTrain): the visitor's clock picks the scene unless they chose one.
+    preload = ""
+    if False:
+        preload = ('var l=document.createElement("link");l.rel="preload";l.as="image";'
+                   'l.href="%simg/bg/"+%s[p]+".webp";document.head.appendChild(l);' % (root, json.dumps(SCENES)))
     return """<!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -60,77 +66,103 @@ def head(title, desc, root):
 <link rel="apple-touch-icon" href="%sapple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="%ssite.css?v=%s">
+<script>(function(d){var p;try{p=localStorage.getItem("viaduct-scene")}catch(e){}
+if(["day","sunset","night"].indexOf(p)<0){var t=new Date(),h=t.getHours()+t.getMinutes()/60;p=h>=6&&h<16.5?"day":h>=16.5&&h<19?"sunset":"night"}
+d.setAttribute("data-phase",p);%s})(document.documentElement)</script>
 </head>
-<body>
-""" % (html.escape(title), html.escape(desc), html.escape(title), html.escape(desc), root, root, root, CSS_V)
+<body class="%s">
+<a class="skip" href="#main">Skip to content</a>
+""" % (html.escape(title), html.escape(desc), html.escape(title), html.escape(desc), root, root, root, CSS_V, preload, body_class)
+
+
+def latest_release():
+    for line in open(os.path.join(PLUGIN, "RELEASES.md")):
+        m = re.match(r"\| \[V([\d.]+)\]\(([^)]+)\) \| ([\d-]+) \| (.+?) \|$", line.strip())
+        if m:
+            return m.group(1), re.sub(r"`([^`]+)`", r"\1", m.group(4))
+    return VERSION, ""
 
 
 def topbar(root, active):
-    links = [("Demo", root + "index.html#demo", "demo"),
+    links = [("How it works", root + "index.html#how", "how"),
+             ("Examples", root + "index.html#examples", "examples"),
              ("Docs", root + "docs/getting-started.html", "docs"),
-             ("Examples", root + "#examples", "examples"),
-             ("Changelog", root + "#changelog", "changelog"),
-             ("Usage", root + "usage.html", "usage"),
-             ("Releases", REPO + "/releases", "")]
+             ("Changelog", root + "index.html#changelog", "changelog"),
+             ("Usage", root + "usage.html", "usage")]
     nav = "".join('<a href="%s"%s>%s</a>' % (h, ' aria-current="page"' if k and k == active else "", t)
                   for t, h, k in links)
-    return """<header class="topbar gutter">
-  <div class="container">
-    <a class="logo" href="%(root)sindex.html"><img src="%(root)slogo.svg" alt="" width="26" height="26">Viaduct</a>
-    <nav class="nav" aria-label="Main">%(nav)s</nav>
-    <div class="bar-right">
-      <a class="gh-link" href="%(repo)s">%(gh)s<span class="label">Star on GitHub</span><span class="count">v%(ver)s</span></a>
-      <a class="btn btn-claude btn-sm" href="%(root)sindex.html#install">%(claude)s<span class="long">Install for Claude Code</span><span class="short">Install</span></a>
-    </div>
-  </div>
-</header>
-""" % {"root": root, "nav": nav, "repo": REPO, "gh": icon("github"), "ver": VERSION, "claude": icon("claude")}
+    ver, what = latest_release()
+    return """<div class="announce">Viaduct V%(ver)s is out: %(what)s. <a class="arr" href="%(root)sindex.html#changelog">See the changelog</a></div>
+<header class="nav"><div class="container">
+<a class="brand" href="%(root)sindex.html" aria-label="Viaduct, home"><img src="%(root)slogo.svg" alt="" width="24" height="24"><b>Viaduct</b></a>
+<nav class="links" aria-label="Main">%(nav)s</nav>
+<div class="nav-end">
+<a class="btn sm ghost arr" href="%(repo)s">GitHub</a>
+<a class="btn sm arr" href="%(root)sindex.html#install">Install</a>
+<details class="menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav class="menu-panel" aria-label="Menu">%(nav)s<a href="%(root)sindex.html#install">Install</a><a href="%(repo)s">GitHub</a></nav></details>
+</div>
+</div></header>
+""" % {"root": root, "nav": nav, "repo": REPO, "ver": html.escape(ver), "what": html.escape(what.rstrip("."))}
 
 
 def footer(root):
-    return """<footer class="footer gutter">
-  <div class="container">
-    <div>
-      <a class="logo" href="%(root)sindex.html"><img src="%(root)slogo.svg" alt="" width="26" height="26">Viaduct</a>
-      <p class="fine">PCB design for Claude Code. Open source under the MIT license. Viaduct is an independent project, not made by Anthropic or KiCad.</p>
-    </div>
-    <div><h4>Product</h4><ul>
-      <li><a href="%(root)sindex.html#examples">Example boards</a></li>
-      <li><a href="%(root)sindex.html#install">Install</a></li>
-      <li><a href="%(root)sindex.html#changelog">Changelog</a></li></ul></div>
-    <div><h4>Docs</h4><ul>
-      <li><a href="%(root)sdocs/getting-started.html">Getting started</a></li>
-      <li><a href="%(root)sdocs/how-it-works.html">How it works</a></li>
-      <li><a href="%(root)sdocs/cli.html">CLI reference</a></li>
-      <li><a href="%(root)sdocs/troubleshooting.html">Troubleshooting</a></li></ul></div>
-    <div><h4>Project</h4><ul>
-      <li><a href="%(repo)s">GitHub</a></li>
-      <li><a href="%(repo)s/releases">Releases</a></li>
-      <li><a href="%(repo)s/issues">Report an issue</a></li></ul></div>
-  </div>
-</footer>
-""" % {"root": root, "repo": REPO}
+    return """<div class="notes"><div class="container">
+<p>Background scenes are from impulse-link and The Outlander on itch.io, the same scenes as QuantTrain. Board renders, the schematic and the terminal output are real Viaduct output from the plugin's test boards.</p>
+<p>Viaduct is an independent project, not made by Anthropic or KiCad. Check every board before you order it.</p>
+</div></div>
+<footer><div class="container">
+<div class="cols">
+<div><a class="brand" href="%(root)sindex.html" aria-label="Viaduct"><img src="%(root)slogo.svg" alt="" width="24" height="24"><b>Viaduct</b></a>
+<p style="margin-top:14px;max-width:22rem">PCB design for Claude Code. Open source under the MIT license.</p></div>
+<div><h4>Viaduct</h4><ul><li><a href="%(root)sindex.html#how">How it works</a></li><li><a href="%(root)sindex.html#examples">Examples</a></li><li><a href="%(root)sindex.html#install">Install</a></li><li><a href="%(root)susage.html">Usage</a></li></ul></div>
+<div><h4>Docs</h4><ul><li><a href="%(root)sdocs/getting-started.html">Getting started</a></li><li><a href="%(root)sdocs/how-it-works.html">How it works</a></li><li><a href="%(root)sdocs/cli.html">CLI reference</a></li><li><a href="%(root)sdocs/troubleshooting.html">Troubleshooting</a></li></ul></div>
+<div><h4>Project</h4><ul><li><a href="%(repo)s">GitHub</a></li><li><a href="%(repo)s/releases">Releases</a></li><li><a href="%(repo)s/issues">Report an issue</a></li></ul></div>
+</div>
+<p style="margin-top:36px">&copy; <span data-year>2026</span> Viaduct. MIT license.</p>
+</div></footer>
+<script src="%(root)sjs/kit.js?v=%(jsv)s"></script>
+""" % {"root": root, "repo": REPO, "jsv": JS_V}
 
 
-SCRIPT = """<script>
-document.querySelectorAll(".copy button").forEach(function (b) {
-  b.addEventListener("click", function () {
-    var el = document.getElementById(b.dataset.for);
-    function done() { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1400); }
-    function sel() { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected"; }
-    try { navigator.clipboard.writeText(el.textContent).then(done, sel); } catch (e) { sel(); }
-  });
-});
+JS_V = __import__("hashlib").sha1(open(os.path.join(HERE, "js", "kit.js"), "rb").read()).hexdigest()[:8]
+
+SCRIPT = r"""<script>
 (function () {
-  var g = document.getElementById("gallery"); if (!g) return;
-  var prev = document.getElementById("g-prev"), next = document.getElementById("g-next");
-  function step() { var c = g.querySelector(".card"); return c ? c.getBoundingClientRect().width + 18 : 400; }
-  function sync() { prev.disabled = g.scrollLeft < 8; next.disabled = g.scrollLeft + g.clientWidth > g.scrollWidth - 8; }
-  prev.addEventListener("click", function () { g.scrollBy({ left: -step() }); });
-  next.addEventListener("click", function () { g.scrollBy({ left: step() }); });
-  g.addEventListener("scroll", sync, { passive: true }); window.addEventListener("resize", sync); sync();
+  var root = document.documentElement;
+  /* copy buttons */
+  document.querySelectorAll(".copy button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var el = document.getElementById(b.dataset.for);
+      function done() { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1400); }
+      function sel() { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected"; }
+      try { navigator.clipboard.writeText(el.textContent).then(done, sel); } catch (e) { sel(); }
+    });
+  });
+  /* scenes: day, sunset or night (as on QuantTrain) */
+  var SCENES = {
+    home: { day: "transit_01_train_day", sunset: "station_dusk", night: "bg_night_01" },
+    band: { day: "transit_08_ropeway_day", sunset: "japanese_background_3", night: "bg_night_10" }
+  };
+  var imgs = [].slice.call(document.querySelectorAll("img[data-scene]"));
+  imgs.forEach(function (img) { img.addEventListener("load", function () { img.classList.remove("swap"); }); });
+  function paint(img) {
+    var set = SCENES[img.dataset.scene]; if (!set) return;
+    var src = (img.dataset.root || "") + "img/bg/" + set[root.dataset.phase] + ".webp";
+    if (img.getAttribute("src") === src) return;
+    if (!img.getAttribute("src")) { img.src = src; return; }
+    img.classList.add("swap"); setTimeout(function () { img.src = src; }, 220);
+  }
+  var buttons = document.querySelectorAll("button[data-phase]");
+  function setPhase(p, save) {
+    root.dataset.phase = p;
+    buttons.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.phase === p ? "true" : "false"); });
+    if (save) try { localStorage.setItem("viaduct-scene", p); } catch (e) {}
+    imgs.forEach(paint);
+  }
+  buttons.forEach(function (b) { b.addEventListener("click", function () { setPhase(b.dataset.phase, true); }); });
+  setPhase(["day", "sunset", "night"].indexOf(root.dataset.phase) < 0 ? "day" : root.dataset.phase);
 })();
 </script>
 </body>
@@ -147,15 +179,14 @@ def releases(n):
     out = []
     for ver, url, date, what in rows[:n]:
         what = re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(what, quote=False))
-        out.append('<li><span class="ver"><a href="%s" style="text-decoration:none">V%s</a></span>'
-                   '<div><p>%s</p><span class="date">%s</span></div></li>' % (url, ver, what, date))
+        out.append('<div class="row tight"><h3 class="h3"><a href="%s">V%s</a></h3><p class="meta">%s<span class="date">%s</span></p></div>' % (url, ver, what, date))
     return "\n".join(out)
 
 
 def build_index():
     src = open(os.path.join(HERE, "index.src.html")).read()
     page = (head("Viaduct: PCB design for Claude Code",
-                 "Describe a circuit board in plain English. Viaduct, a Claude Code plugin, designs it in KiCad and hands you Gerbers, BOM and pick-and-place files ready to order.", "")
+                 "Describe a circuit board in plain English. Viaduct, a Claude Code plugin, designs it in KiCad and hands you Gerbers, BOM and pick-and-place files ready to order.", "", "has-scene")
             + topbar("", "") + src + footer("") + SCRIPT)
     for k, v in numbers().items():
         page = page.replace(k, v)
@@ -165,22 +196,42 @@ def build_index():
     open(os.path.join(OUT, "index.html"), "w").write(page)
 
 
-def numbers():
-    """The homepage's numbers strip. People comes from ~/Developer/viaduct-stats/stats.py
-    (it writes stats.json here, locally; only the rounded number is published)."""
-    people = "–"
+LIVE = "https://viaduct-pcb.github.io/"
+
+
+def _published(page, label):
+    """A number the deployed site already shows, e.g. "170+" before "people have added Viaduct".
+    Used only when this machine has no stats.json, so a build anywhere still shows the real count."""
     try:
-        mid = json.load(open(os.path.join(HERE, "stats.json")))["estimate"]["mid"]
+        text = urllib.request.urlopen(LIVE + page, timeout=10).read().decode("utf-8", "replace")
+        m = re.search(r"<dt[^>]*>([^<]+)</dt>\s*<dd>" + re.escape(label), text)
+        return m.group(1).strip() if m else None
+    except Exception:
+        return None
+
+
+def numbers():
+    """The site's numbers. People and new-this-week come from ~/Developer/viaduct-stats/stats.py
+    (it writes stats.json here, locally; only rounded summaries are published). Without stats.json,
+    they are read from the deployed site, so they never show as blank."""
+    people, week = None, None
+    try:
+        d = json.load(open(os.path.join(HERE, "stats.json")))
+        mid = d["estimate"]["mid"]
         people = "%d+" % (mid // 10 * 10) if mid >= 20 else str(mid)
-    except (OSError, ValueError, KeyError):
+        floor, share = d["assumptions"]["bot_floor"], d["assumptions"]["repeat"][1]
+        week = str(sum(int(round(max(0, x["users"] - floor) * share)) for x in d["days"][-7:]))
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
         pass
+    people = people or _published("", "people have added Viaduct") or "–"
+    week = week or _published("usage.html", "new in the last 7 days") or "–"
     try:
         stars = str(json.load(urllib.request.urlopen("https://api.github.com/repos/virajrungta/viaduct", timeout=10))["stargazers_count"])
     except Exception:
         stars = "–"
     nrel = sum(1 for line in open(os.path.join(PLUGIN, "RELEASES.md")) if line.startswith("| [V"))
     nblocks = len([k for k in json.load(open(os.path.join(PLUGIN, "data", "blocks.json"))) if not k.startswith("_")])
-    return {"{{people}}": people, "{{stars}}": stars, "{{nreleases}}": str(nrel), "{{nblocks}}": str(nblocks)}
+    return {"{{people}}": people, "{{week}}": week, "{{stars}}": stars, "{{nreleases}}": str(nrel), "{{nblocks}}": str(nblocks)}
 
 
 def _gh(path):
@@ -221,7 +272,7 @@ def build_usage():
     for k, v in vals.items():
         src = src.replace(k, v)
     page = (head("Viaduct usage", "How many people use Viaduct, the PCB design plugin for Claude Code.", "")
-            + topbar("", "usage") + src + footer(""))
+            + topbar("", "usage") + src + footer("") + SCRIPT)
     open(os.path.join(OUT, "usage.html"), "w").write(page)
 
 
@@ -279,7 +330,7 @@ def build_docs():
             ('<a class="next" href="%s.html"><small>Next</small><span>%s</span></a>' % next_[:2]) if next_ else "")
         page = (head("%s · Viaduct docs" % title, "%s: Viaduct, PCB design for Claude Code." % title, "../")
                 + topbar("../", "docs")
-                + '<main class="gutter"><div class="container docs">'
+                + '<main id="main" class="rails"><div class="container docs">'
                 + '<aside class="docs-nav" aria-label="Docs">%s</aside>' % "".join(nav)
                 + '<article class="prose"><div class="crumb">Docs / %s</div><h1>%s</h1>%s%s</article>' % (
                     html.escape(DOCS[i][2]), html.escape(title), body, pager)

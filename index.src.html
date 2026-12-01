@@ -1,197 +1,238 @@
-<main>
-  <section class="hero gutter">
-    <div class="container">
-      <a class="eyebrow" href="#changelog"><b>V{{version}}</b>See what's new&nbsp;›</a>
-      <h1>Describe a circuit board. <span>Get one you can order.</span></h1>
-      <p class="sub">Viaduct is a Claude Code plugin that designs printed circuit boards. Say what the board should do; it picks real parts, draws the schematic, places and routes the board in KiCad, checks it, and hands you Gerbers, a BOM and a pick-and-place file.</p>
-      <div class="actions">
-        <a class="btn btn-claude" href="#install">{{claude}}Install for Claude Code</a>
-        <a class="btn btn-ghost" href="{{repo}}">{{star}}Star on GitHub</a>
-      </div>
-      <div class="works-with">
-        <span>{{claude}}Claude Code</span>
-        <span>{{kicad}}KiCad 9</span>
-        <span>macOS and Windows</span>
-        <span>JLCPCB or any fab house</span>
-      </div>
+<main id="main">
+<!-- hero: Stripe's headline and ribbon, Mercor's link list -->
+<section class="hero">
+<div class="ribbon" aria-hidden="true"><canvas data-silk></canvas></div>
+<div class="container hero-grid">
+<div class="hero-copy">
+<p class="ticker"><i class="live" aria-hidden="true"></i><b>{{people}} people</b> have added Viaduct to Claude Code<span class="sep">·</span><b>{{week}}</b> in the last 7 days</p>
+<h1 class="h1">PCB design for Claude Code. <span class="run">Describe a board in plain English, and get a checked KiCad project with the Gerbers, BOM and pick-and-place a factory needs.</span></h1>
+<div class="actions">
+<a class="btn arr" href="#install">Install for Claude Code</a>
+<a class="btn ghost" href="{{repo}}">{{github}}Star on GitHub</a>
+</div>
+</div>
+<nav class="hero-list" aria-label="What Viaduct does">
+<a href="#product"><b>Design a board</b><span>An idea to manufacturing files, in one command</span></a>
+<a href="#product"><b>Review a board</b><span>Any KiCad project, a prioritized list of fixes</span></a>
+<a href="docs/how-it-works.html"><b>Ask a question</b><span>Feedback on a schematic, a board or Gerbers</span></a>
+<a href="#install"><b>Export fab files</b><span>Gerbers, BOM, pick-and-place and a checklist</span></a>
+</nav>
+</div>
+</section>
 
-      <div class="hero-demo">
-        <div class="term" role="img" aria-label="A Claude Code session running /viaduct:design and ending with READY TO ORDER">
-          <div class="term-bar"><i></i><i></i><i></i><span>claude · ~/projects/sensor</span></div>
-<pre><span class="p">&gt;</span> /viaduct:design a USB-C powered ESP32-C3 board with an RGB
-  status LED, reset and boot buttons, and a 4-pin sensor header
+<!-- the logo row -->
+<div class="logos" aria-label="Works with">
+<div class="container">
+<span>{{claude}}Claude Code</span>
+<span>{{kicad}}KiCad 9</span>
+<span class="word">JLCPCB</span>
+<span class="word">PCBWay</span>
+<span class="word">OSH Park</span>
+<span class="word">macOS</span>
+<span class="word">Windows</span>
+</div>
+</div>
 
-<span class="c">  Asked: size, power, connectors, build method, noise</span>
-<span class="c">  Parts: ESP32-C3-WROOM-02, AMS1117-3.3, USBLC6, WS2812B, MCP6002</span>
-
-<span class="b">layers</span> 2 (auto: only 7 of the 30 most similar real boards use 4+)
-<span class="b">build </span> 56 x 41 mm, 2 layers (7s)
-<span class="b">route </span> complete, 7 vias (11s)
-<span class="b">checks</span> ERC ok, DRC ok, noise 13 pass / 0 fail
+<!-- product bento -->
+<section class="section" id="product">
+<div class="container">
+<h2 class="h2">The steps a PCB designer takes, in order. <span class="run">Claude does the engineering. The bundled kipcb engine does the KiCad work, and every step leaves a normal KiCad 9 project.</span></h2>
+<div class="bento">
+<article class="card w2">
+<div class="card-head"><h3>Describe a board, get one you can order</h3><a class="plus" href="docs/getting-started.html" aria-label="Getting started"></a></div>
+<div class="viz split-viz">
+<div class="win">
+<div class="win-bar"><i></i><i></i><i></i><span>Terminal</span></div>
+<pre><span class="d">$</span> kipcb run examples/c3_sensor.json
 
 <span class="g">READY TO ORDER</span>: ESP32-C3 sensor node
-<span class="c">  fab/  gerbers.zip  bom.csv  positions.csv</span></pre>
-        </div>
-        <figure class="hero-shot" style="margin:0">
-          <img src="img/boards/rp2040.webp" alt="3D render of an RP2040 climate logger board Viaduct designed, placed and routed" width="1200" height="829">
-          <figcaption class="tag">RP2040 climate logger · 44 parts · routed by Viaduct</figcaption>
-        </figure>
-      </div>
+<span class="k">Board </span> 58 x 43 mm, 2 layers, 20 parts
+<span class="k">Checks</span> ERC ok, DRC ok, parity ok
+<span class="k">Fab   </span> <span class="s">gerbers.zip  bom.csv  cpl.csv</span>
+<span class="k">Time  </span> <span class="d">total 19s</span></pre>
+</div>
+<img class="board-img" src="img/boards/c3-blocks.webp" alt="The ESP32-C3 sensor node that command produced" width="1200" height="822" loading="lazy">
+</div>
+</article>
+<article class="card">
+<div class="card-head"><h3>Every pin, checked</h3><a class="plus" href="docs/how-it-works.html" aria-label="How it works"></a></div>
+<div class="viz">
+<div class="sheet"><img src="img/c3_sensor_schematic.jpg" alt="The schematic Viaduct drew for the ESP32-C3 sensor node" width="1600" height="1131" loading="lazy"></div>
+</div>
+<p class="card-note">Every pin is on a net or marked unused. ERC clean, grouped by function, editable in KiCad.</p>
+</article>
+<article class="card">
+<div class="card-head"><h3>2, 4 or 6 layers, or Auto</h3><a class="plus" href="docs/how-it-works.html" aria-label="How it works"></a></div>
+<div class="viz">
+<div class="stack" aria-label="Four-layer stackup">
+<div><span>F.Cu</span><i class="sig"></i></div><div><span></span><i class="fr"></i></div>
+<div><span>In1.Cu</span><i></i><em>GND</em></div><div><span></span><i class="fr"></i></div>
+<div><span>In2.Cu</span><i class="pwr"></i><em>3V3</em></div><div><span></span><i class="fr"></i></div>
+<div><span>B.Cu</span><i class="sig"></i></div>
+</div>
+</div>
+<p class="card-note">On Auto it compares your design with real routed boards, picks the layer count, and tells you why.</p>
+</article>
+<article class="card">
+<div class="card-head"><h3>Real parts, live stock</h3><a class="plus" href="docs/how-it-works.html" aria-label="How it works"></a></div>
+<div class="viz">
+<div class="chips"><i>USB-C</i><i>3.3 V LDO</i><i>LiPo charging</i><i>ESP32-C3</i><i>RP2040</i><i>ATmega</i><i>WS2812B</i><i>Buttons</i><i>I²C sensors</i><i>SWD header</i></div>
+</div>
+<p class="card-note">JLCPCB part numbers for over 250 resistor and capacitor values and about 80 named parts, with a warning when one is out of stock.</p>
+</article>
+<article class="card">
+<div class="card-head"><h3>Checks before you order</h3><a class="plus" href="docs/troubleshooting.html" aria-label="Troubleshooting"></a></div>
+<div class="viz">
+<ul class="checks">
+<li><b>ERC</b><span class="ok">ok</span></li>
+<li><b>DRC</b><span class="ok">ok</span></li>
+<li><b>Parity</b><span class="ok">ok</span></li>
+<li><b>Noise</b><span>13 pass · 3 warn · 0 fail</span></li>
+<li><b>Power</b><span>AMS1117 0.62 W of about 1.0 W</span></li>
+</ul>
+</div>
+<p class="card-note">Electrical, noise and power checks, with each regulator's heat compared with what its package can take.</p>
+</article>
+<article class="card w3">
+<div class="card-head"><h3>The files a factory takes</h3><a class="plus" href="#install" aria-label="Install"></a></div>
+<div class="viz fab-viz">
+<div class="win files">
+<div class="win-bar"><i></i><i></i><i></i><span>c3_sensor / fab</span></div>
+<table>
+<tr><th>Name</th><th>What it is</th><th>For</th></tr>
+<tr><td><code>c3_sensor-gerbers.zip</code></td><td>Gerbers and drill files</td><td>Board fabrication</td></tr>
+<tr><td><code>c3_sensor-bom.csv</code></td><td>Bill of materials with LCSC numbers</td><td>Assembly</td></tr>
+<tr><td><code>c3_sensor-cpl.csv</code></td><td>Pick-and-place, in JLCPCB's format</td><td>Assembly</td></tr>
+</table>
+</div>
+<p class="fab-note">Plus an ordering checklist and a cost estimate. Set your board house to JLCPCB, PCBWay, OSH Park or another, and the formats and design rules follow.</p>
+</div>
+</article>
+</div>
+</div>
+</section>
 
-      <dl class="numbers" aria-label="Viaduct in numbers">
-        <div><dt>{{people}}</dt><dd>people have added Viaduct</dd></div>
-        <div><dt id="n-stars">{{stars}}</dt><dd>stars on GitHub</dd></div>
-        <div><dt>{{nreleases}}</dt><dd>releases since launch</dd></div>
-        <div><dt>{{nblocks}}</dt><dd>verified circuit blocks</dd></div>
-      </dl>
-    </div>
-  </section>
+<!-- Mercor's photo with numbers on it, on a QuantTrain scene -->
+<section class="photo-band" aria-label="Viaduct in numbers">
+<img class="bg" data-scene="band" alt="" loading="lazy">
+<div class="container">
+<h2 class="h2">Used by {{people}} people, and counting.</h2>
+<dl class="band-stats">
+<div><dt>{{people}}</dt><dd>people have added Viaduct</dd></div>
+<div><dt>{{week}}</dt><dd>new in the last 7 days</dd></div>
+<div><dt>{{nblocks}}</dt><dd>verified circuit blocks</dd></div>
+<div><dt>{{nreleases}}</dt><dd>releases since launch</dd></div>
+</dl>
+<div class="scene-switch" role="group" aria-label="Scene: day, sunset or night">
+<button type="button" data-phase="day" aria-pressed="false">Day</button>
+<button type="button" data-phase="sunset" aria-pressed="false">Sunset</button>
+<button type="button" data-phase="night" aria-pressed="false">Night</button>
+</div>
+</div>
+</section>
 
-  <section class="section gutter film" id="demo">
-    <div class="container">
-      <div class="sec-head">
-        <div>
-          <p class="kicker">Watch it work</p>
-          <h2>One sentence to a board, in 35 seconds</h2>
-        </div>
-        <p class="film-note">Real KiCad output from the plugin's test boards. Sound on for the voiceover.</p>
-      </div>
-      <div class="film-frame">
-        <video src="video/viaduct-demo.mp4" poster="video/viaduct-demo-poster.jpg" controls muted autoplay loop playsinline preload="metadata"
-          width="1280" height="720" aria-label="Viaduct demo video: a board described in one sentence, then designed, routed, checked and ready to order"></video>
-      </div>
-    </div>
-  </section>
+<!-- Stripe's customer stories, as example boards -->
+<section class="section" id="examples">
+<div class="container">
+<div class="two">
+<h2 class="h2">Boards it designed, start to finish. <span class="run">Each one started as a written description.</span></h2>
+<p class="side">Every board below is real Viaduct output from the plugin's test runs, ready to open in KiCad or send to a board house.</p>
+</div>
+<div class="stories">
+<a class="story" href="docs/getting-started.html">
+<div class="pic"><img class="bg" src="img/bg/golden_rice_day.webp" alt="" loading="lazy"><img class="board" src="img/boards/rp2040.webp" alt="RP2040 climate logger board" loading="lazy" width="1200" height="829"><b>RP2040</b></div>
+<p>A 44-part climate logger with USB-C, flash, a crystal and a sensor.</p><span class="more">See the guide</span>
+</a>
+<a class="story" href="docs/how-it-works.html">
+<div class="pic"><img class="bg" src="img/bg/shotengai_dusk.webp" alt="" loading="lazy"><img class="board" src="img/boards/c3-4layer.webp" alt="ESP32-C3 sensor node on four layers" loading="lazy" width="1200" height="828"><b>ESP32-C3 · 4L</b></div>
+<p>A sensor node on four layers, with inner ground and 3.3 V planes.</p><span class="more">How layers are chosen</span>
+</a>
+<a class="story" href="docs/how-it-works.html">
+<div class="pic"><img class="bg" src="img/bg/lake_shore_dusk.webp" alt="" loading="lazy"><img class="board" src="img/boards/c3-blocks.webp" alt="ESP32-C3 sensor node built from blocks" loading="lazy" width="1200" height="822"><b>ESP32-C3 · blocks</b></div>
+<p>Built from verified blocks: USB-C data, an LDO, the Wi-Fi module and an LED.</p><span class="more">How blocks work</span>
+</a>
+<a class="story" href="docs/cli.html">
+<div class="pic"><img class="bg" src="img/bg/maple_path_day.webp" alt="" loading="lazy"><img class="board" src="img/boards/blinker.webp" alt="USB-C ATtiny85 LED blinker board" loading="lazy" width="1200" height="918"><b>ATtiny85</b></div>
+<p>The smallest example: a 10-part USB-C LED blinker, 30 × 22 mm.</p><span class="more">Run it yourself</span>
+</a>
+</div>
 
-  <section class="section" id="examples">
-    <div class="container gutter">
-      <div class="sec-head">
-        <div>
-          <p class="kicker">Examples</p>
-          <h2>Boards it designed, start to finish</h2>
-          <p class="lead">Each one came from a written description. Times are the total from description to manufacturing files, from the latest test run.</p>
-        </div>
-        <div class="g-ctrl">
-          <button type="button" id="g-prev" aria-label="Previous boards"><svg class="icon" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
-          <button type="button" id="g-next" aria-label="Next boards"><svg class="icon" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
-        </div>
-      </div>
-    </div>
-    <div class="gallery-wrap">
-      <div class="gallery" id="gallery" tabindex="0" aria-label="Example boards">
-        <article class="card">
-          <div class="img"><img src="img/boards/rp2040.webp" alt="RP2040 climate logger board" loading="lazy" width="1200" height="829"></div>
-          <div class="meta"><div><h3>RP2040 climate logger</h3><p>USB-C, flash, crystal, sensor, 44 parts</p></div><div class="stat"><b>Ready</b>57 × 41 mm · 2L<br>5 min 46 s</div></div>
-        </article>
-        <article class="card">
-          <div class="img"><img src="img/boards/c3-4layer.webp" alt="ESP32-C3 sensor node on four layers" loading="lazy" width="1200" height="828"></div>
-          <div class="meta"><div><h3>ESP32-C3 sensor, 4 layers</h3><p>Inner ground and 3.3 V planes</p></div><div class="stat"><b>Ready</b>60 × 42 mm · 4L<br>21 s</div></div>
-        </article>
-        <article class="card">
-          <div class="img"><img src="img/boards/c3-blocks.webp" alt="ESP32-C3 sensor node built from building blocks" loading="lazy" width="1200" height="822"></div>
-          <div class="meta"><div><h3>ESP32-C3 from building blocks</h3><p>USB-C data, LDO, Wi-Fi module, LED</p></div><div class="stat"><b>Ready</b>58 × 43 mm · 2L<br>21 s</div></div>
-        </article>
-        <article class="card">
-          <div class="img sch"><img src="img/c3_sensor_schematic.jpg" alt="Generated schematic for the ESP32-C3 sensor node" loading="lazy" width="1600" height="1131"></div>
-          <div class="meta"><div><h3>The schematic it drew</h3><p>Grouped by function, labelled nets, editable in KiCad</p></div><div class="stat"><b>ERC clean</b>.kicad_sch</div></div>
-        </article>
-        <article class="card">
-          <div class="img"><img src="img/boards/blinker.webp" alt="USB-C ATtiny85 LED blinker board" loading="lazy" width="1200" height="918"></div>
-          <div class="meta"><div><h3>USB-C ATtiny85 blinker</h3><p>The smallest example, 10 parts</p></div><div class="stat"><b>Ready</b>30 × 22 mm · 2L<br>17 s</div></div>
-        </article>
-      </div>
-    </div>
-  </section>
+<!-- Mercor's leaderboard rows -->
+<div class="board-table" role="table" aria-label="Time from description to manufacturing files">
+<div class="bt-head" role="row"><span role="columnheader">Board</span><span role="columnheader">Time to files</span></div>
+<div class="bt-row" role="row" style="--w:100%"><span role="cell"><b>RP2040 climate logger</b><small>57 × 41 mm · 2 layers · 44 parts</small></span><span role="cell"><i></i><code>5 min 46 s</code></span></div>
+<div class="bt-row" role="row" style="--w:6.1%"><span role="cell"><b>ESP32-C3 sensor, 4 layers</b><small>60 × 42 mm · 4 layers</small></span><span role="cell"><i></i><code>21 s</code></span></div>
+<div class="bt-row" role="row" style="--w:6.1%"><span role="cell"><b>ESP32-C3 from blocks</b><small>58 × 43 mm · 2 layers</small></span><span role="cell"><i></i><code>21 s</code></span></div>
+<div class="bt-row" role="row" style="--w:4.9%"><span role="cell"><b>USB-C ATtiny85 blinker</b><small>30 × 22 mm · 2 layers · 10 parts</small></span><span role="cell"><i></i><code>17 s</code></span></div>
+</div>
+<p class="fine">Total time from description to manufacturing files, from the latest test run.</p>
+</div>
+</section>
 
-  <section class="section gutter" id="how">
-    <div class="container steps">
-      <div class="sticky">
-        <p class="kicker">How it works</p>
-        <h2>The steps a PCB designer takes, in order</h2>
-        <p class="lead">Every step leaves a normal KiCad 9 project you can open and change. Claude asks when a choice changes the design and says up front what will be automatic.</p>
-        <p style="margin-top:20px"><a class="more" href="docs/how-it-works.html">Read how it works ›</a></p>
-      </div>
-      <ol class="step-list">
-        <li><span class="n">01</span><div><h3>Requirements</h3><p>One round of questions: size, power, connectors and their edges, how you'll build it, anything noise-sensitive.</p></div><span class="out">requirements</span></li>
-        <li><span class="n">02</span><div><h3>Parts and schematic</h3><p>Verified building blocks and real parts with stock numbers. Every pin is checked against KiCad's libraries before anything is drawn.</p></div><span class="out">.kicad_sch</span></li>
-        <li><span class="n">03</span><div><h3>Layer count</h3><p>2, 4 or 6 layers, chosen from the design's complexity and explained, or set by you.</p></div><span class="out">stackup</span></li>
-        <li><span class="n">04</span><div><h3>Placement</h3><p>Connectors flush to their edges, decoupling capacitors at their pins, room for chips to fan out, noisy parts away from sensitive ones.</p></div><span class="out">.kicad_pcb</span></li>
-        <li><span class="n">05</span><div><h3>Routing and checks</h3><p>Autorouted with ground pours and stitching, then DRC, electrical and noise checks.</p></div><span class="out">DRC report</span></li>
-        <li><span class="n">06</span><div><h3>Manufacturing files</h3><p>Gerbers and drill files, a BOM and a pick-and-place file in JLCPCB's format, with an ordering checklist.</p></div><span class="out">fab/</span></li>
-      </ol>
-    </div>
-  </section>
+<!-- Stripe's dark developer section -->
+<section class="dev" id="install">
+<div class="container">
+<div class="two">
+<div>
+<h2 class="h2">Built on KiCad, not around it. <span class="run">A small JSON design spec sits between Claude and the engine. Everything else is generated from it, and you can open any of it.</span></h2>
+<div class="actions"><a class="btn arr" href="docs/getting-started.html">Read the docs</a><a class="btn dark" href="{{repo}}">View on GitHub</a></div>
+</div>
+<div>
+<div class="code">
+<div class="tabs"><b>Install</b><span>Terminal or PowerShell</span></div>
+<div class="copy"><span class="pr">$</span><code id="c1">claude plugin marketplace add virajrungta/viaduct</code><button type="button" data-for="c1">Copy</button></div>
+<div class="copy"><span class="pr">$</span><code id="c2">claude plugin install viaduct@viaduct</code><button type="button" data-for="c2">Copy</button></div>
+</div>
+<p class="dev-note"><b>{{people}} people</b> have added Viaduct this way. Needs Claude Code, KiCad 9 and Java 21+. In the desktop app: Code tab, +, Plugins, Add plugin, marketplace <code>virajrungta/viaduct</code>.</p>
+</div>
+</div>
 
-  <section class="section gutter" id="layers">
-    <div class="container split">
-      <div>
-        <p class="kicker">New in V2.5</p>
-        <h2>2, 4 or 6 layers. Or let it decide.</h2>
-        <p class="lead">On Auto, Viaduct compares your design with real routed boards and picks the layer count, then tells you why.</p>
-        <div class="modes">
-          <div class="mode"><code class="auto">auto</code><p>4 layers for BGAs, high-speed interfaces like Ethernet or DDR, or when most similar boards use 4. Otherwise 2.</p></div>
-          <div class="mode"><code>2</code><p>Cheapest. Right for most hobby and product boards.</p></div>
-          <div class="mode"><code>4</code><p>A solid ground plane and a power plane inside the board.</p></div>
-          <div class="mode"><code>6</code><p>Both planes plus two inner signal layers.</p></div>
-        </div>
-      </div>
-      <div class="stack" aria-label="Four-layer stackup">
-        <div class="layer"><span>F.Cu</span><div class="cu sig"></div><em>signals</em></div>
-        <div class="layer core"><span></span><div class="fr"></div></div>
-        <div class="layer"><span>In1.Cu</span><div class="cu plane"></div><em>GND plane</em></div>
-        <div class="layer core"><span></span><div class="fr"></div></div>
-        <div class="layer"><span>In2.Cu</span><div class="cu pwr"></div><em>+3V3 plane</em></div>
-        <div class="layer core"><span></span><div class="fr"></div></div>
-        <div class="layer"><span>B.Cu</span><div class="cu sig"></div><em>signals</em></div>
-        <p style="margin-top:22px;font-size:13px;color:var(--muted)">The 4-layer ESP32-C3 example: planes on In1 and In2, routed in 10 seconds, DRC clean.</p>
-      </div>
-    </div>
-  </section>
+<h3 class="h3 flow-title">From an idea to a board. <span class="run">The loop Claude runs, with a fix step wherever a check fails.</span></h3>
+<div class="flow" aria-label="The Viaduct pipeline">
+<span>Idea</span><i></i><span>Requirements</span><i></i><span>Parts and circuit</span><i></i><span class="hub">Design spec</span><i></i><span>kipcb check</span><i></i><span>Build</span><i></i><span>Renders</span><i></i><span>Route</span><i></i><span>DRC and noise</span><i></i><span class="end">fab/</span>
+</div>
 
-  <section class="section gutter" id="commands">
-    <div class="container">
-      <p class="kicker">Commands</p>
-      <h2>Four commands in Claude Code</h2>
-      <div class="cmd-grid">
-        <div class="cmd"><code>/viaduct:design</code><p>An idea to a board ready to order.</p></div>
-        <div class="cmd"><code>/viaduct:review</code><p>Check any KiCad project before you order it.</p></div>
-        <div class="cmd"><code>/viaduct:inquiry</code><p>Ask a question, or get feedback on a schematic or board.</p></div>
-        <div class="cmd"><code>/viaduct:fab</code><p>Gerbers, BOM, pick-and-place and an ordering checklist.</p></div>
-      </div>
-    </div>
-  </section>
+<figure class="player">
+<video src="video/viaduct-demo.mp4" poster="video/viaduct-demo-poster.jpg" controls muted playsinline preload="metadata" width="1280" height="720" aria-label="Viaduct demo video"></video>
+<figcaption>The demo: a board described in one sentence, then designed, routed, checked and ready to order. Sound on for the voiceover.</figcaption>
+</figure>
+</div>
+</section>
 
-  <section class="section gutter" id="install">
-    <div class="container install">
-      <div>
-        <p class="kicker">Install</p>
-        <h2>Two commands</h2>
-        <p class="lead">Run these in Terminal on macOS or PowerShell on Windows, then start Claude Code.</p>
-        <div class="copy"><span class="pr">$</span><code id="c1">claude plugin marketplace add virajrungta/viaduct</code><button type="button" id="b1" data-for="c1">Copy</button></div>
-        <div class="copy"><span class="pr">$</span><code id="c2">claude plugin install viaduct@viaduct</code><button type="button" id="b2" data-for="c2">Copy</button></div>
-        <p class="req">Needs <a href="https://claude.com/claude-code">Claude Code</a>, <a href="https://www.kicad.org/download/">KiCad 9</a> and Java 21+. <a href="docs/getting-started.html">Full setup guide ›</a></p>
-        <p class="req">Free and open source. If Viaduct helps you, <a href="{{repo}}">a star on GitHub</a> helps other people find it.</p>
-      </div>
-      <div id="changelog">
-        <p class="kicker">Changelog</p>
-        <ul class="log">
+<!-- Stripe's three-up with bold lead-ins -->
+<section class="section" id="commands">
+<div class="container">
+<h2 class="h2 h2-sm">Four commands in Claude Code.</h2>
+<div class="four">
+<div><span class="ic">{{claude}}</span><p><b>/viaduct:design.</b> The whole workflow, from an idea to manufacturing files.</p><a class="link arr" href="docs/getting-started.html">Getting started</a></div>
+<div><span class="ic">{{kicad}}</span><p><b>/viaduct:review.</b> Reviews any KiCad project and returns a prioritized list of fixes.</p><a class="link arr" href="docs/how-it-works.html">How it works</a></div>
+<div><span class="ic">{{claude}}</span><p><b>/viaduct:inquiry.</b> Answers PCB questions, or gives quick feedback on a schematic, board or Gerbers.</p><a class="link arr" href="docs/troubleshooting.html">Troubleshooting</a></div>
+<div><span class="ic">{{kicad}}</span><p><b>/viaduct:fab.</b> Gerbers, BOM, pick-and-place and an ordering checklist.</p><a class="link arr" href="docs/cli.html">CLI reference</a></div>
+</div>
+</div>
+</section>
+
+<!-- changelog -->
+<section class="section soft" id="changelog">
+<div class="container two">
+<div><h2 class="h2">What's new. <span class="run">{{nreleases}} releases so far, and auto-update is one switch away.</span></h2>
+<p style="margin-top:20px"><a class="link arr" href="{{repo}}/blob/main/plugin/CHANGELOG.md">Every release</a></p></div>
+<div class="rel">
 {{releases}}
-        </ul>
-        <a class="more" href="{{repo}}/blob/main/plugin/CHANGELOG.md">All releases ›</a>
-      </div>
-    </div>
-  </section>
+</div>
+</div>
+</section>
 
-  <div class="gutter">
-    <div class="container cta">
-      <div>
-        <h2>Your next board starts as a sentence.</h2>
-        <p>Free and open source. Your boards stay on your machine.</p>
-      </div>
-      <div class="actions">
-        <a class="btn btn-claude" href="#install">{{claude}}Install for Claude Code</a>
-        <a class="btn btn-ghost" href="docs/getting-started.html">Read the docs</a>
-      </div>
-    </div>
-  </div>
+<!-- Stripe's closing CTA -->
+<section class="section cta">
+<div class="container two">
+<div><h2 class="h2">Join the {{people}} people designing boards with Viaduct.</h2>
+<p class="side" style="margin-top:14px">Free and open source under the MIT license. Install it in two commands and describe your first board.</p>
+<div class="actions"><a class="btn arr" href="#install">Install for Claude Code</a><a class="btn ghost arr" href="docs/getting-started.html">Read the guide</a></div></div>
+<div class="cta-cols">
+<div><b>Your boards stay yours</b><p>Projects and manufacturing files are written to your own disk.</p></div>
+<div><b>Edit anything</b><p>Every step is a normal KiCad 9 project you can open and change.</p></div>
+</div>
+</div>
+</section>
 </main>
