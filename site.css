@@ -424,3 +424,11 @@ a.gh-box-sub:hover{color:var(--brand)}
   .docs-nav a{white-space:nowrap}
 }
 .prose h1{font-weight:300;letter-spacing:-.02em;color:var(--navy)}
+
+/* Usage tab: install + star buttons */
+.usage-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn.claude{background:#D97757;color:#fff}
+.btn.claude:hover{background:#C4643F}
+.btn.claude .icon{width:18px;height:18px;color:#fff}
+.usage-cta .btn.ghost svg{color:#E3A008}
+.usage-cta .gh-count{background:var(--blue-soft,#eef0fe);color:var(--navy,#0a2540);margin-left:4px}

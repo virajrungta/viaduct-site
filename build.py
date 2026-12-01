@@ -267,7 +267,7 @@ def build_usage():
                  "{{u_forks}}": str(repo.get("forks_count", "–")),
                  "{{u_watchers}}": str(repo.get("subscribers_count", "–")),
                  "{{u_releases}}": "\n".join(rels), "{{u_since}}": days[0][0] if days else "",
-                 "{{github}}": icon("github"), "{{star}}": STAR, "{{repo}}": REPO, "{{version}}": VERSION})
+                 "{{github}}": icon("github"), "{{claude}}": icon("claude"), "{{star}}": STAR, "{{repo}}": REPO, "{{version}}": VERSION})
     src = open(os.path.join(HERE, "usage.src.html")).read()
     for k, v in vals.items():
         src = src.replace(k, v)
