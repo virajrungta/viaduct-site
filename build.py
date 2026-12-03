@@ -140,6 +140,14 @@ SCRIPT = r"""<script>
       try { navigator.clipboard.writeText(el.textContent).then(done, sel); } catch (e) { sel(); }
     });
   });
+  /* install box: macOS / Windows tabs, preset from the visitor's system */
+  var osTabs = document.querySelectorAll(".os-box .tabs button");
+  function setOS(os) {
+    osTabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.os === os ? "true" : "false"); });
+    document.querySelectorAll(".os-pane").forEach(function (p) { p.hidden = p.dataset.os !== os; });
+  }
+  osTabs.forEach(function (t) { t.addEventListener("click", function () { setOS(t.dataset.os); }); });
+  if (osTabs.length && /Windows/i.test(navigator.userAgent)) setOS("win");
   /* scenes: day, sunset or night (as on QuantTrain) */
   var SCENES = {
     home: { day: "transit_01_train_day", sunset: "station_dusk", night: "bg_night_01" },

@@ -178,12 +178,24 @@
 <div class="actions"><a class="btn arr" href="docs/getting-started.html">Read the docs</a><a class="btn dark" href="{{repo}}">View on GitHub</a></div>
 </div>
 <div>
-<div class="code">
-<div class="tabs"><b>Install</b><span>Terminal or PowerShell</span></div>
+<div class="code os-box">
+<div class="tabs" role="tablist" aria-label="Your computer"><button type="button" role="tab" data-os="mac" aria-selected="true">macOS</button><button type="button" role="tab" data-os="win" aria-selected="false">Windows</button></div>
+<div class="os-pane" data-os="mac">
+<p class="step">1. KiCad 9 and Java, with Homebrew</p>
+<div class="copy"><span class="pr">$</span><code id="m0">brew install --cask kicad temurin</code><button type="button" data-for="m0">Copy</button></div>
+<p class="step">2. Viaduct, in Terminal</p>
 <div class="copy"><span class="pr">$</span><code id="c1">claude plugin marketplace add virajrungta/viaduct</code><button type="button" data-for="c1">Copy</button></div>
 <div class="copy"><span class="pr">$</span><code id="c2">claude plugin install viaduct@viaduct</code><button type="button" data-for="c2">Copy</button></div>
 </div>
-<p class="dev-note"><b>{{people}} people</b> have added Viaduct this way. Needs Claude Code, KiCad 9 and Java 21+. In the desktop app: Code tab, +, Plugins, Add plugin, marketplace <code>virajrungta/viaduct</code>.</p>
+<div class="os-pane" data-os="win" hidden>
+<p class="step">1. KiCad 9, Java and Git, with winget</p>
+<div class="copy"><span class="pr">&gt;</span><code id="w0">winget install KiCad.KiCad; winget install EclipseAdoptium.Temurin.21.JDK; winget install Git.Git</code><button type="button" data-for="w0">Copy</button></div>
+<p class="step">2. Viaduct, in a new PowerShell window</p>
+<div class="copy"><span class="pr">&gt;</span><code id="w1">claude plugin marketplace add virajrungta/viaduct</code><button type="button" data-for="w1">Copy</button></div>
+<div class="copy"><span class="pr">&gt;</span><code id="w2">claude plugin install viaduct@viaduct</code><button type="button" data-for="w2">Copy</button></div>
+</div>
+</div>
+<p class="dev-note"><b>{{people}} people</b> have added Viaduct this way. Needs Claude Code; step 1 installs KiCad 9 and Java 21+ (skip it if you have them). In the desktop app: Code tab, +, Plugins, Add plugin, marketplace <code>virajrungta/viaduct</code>.</p>
 </div>
 </div>
 
